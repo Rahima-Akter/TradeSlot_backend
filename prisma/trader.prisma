@@ -30,7 +30,8 @@ model Trader {
   description String?
 
   conversations Conversation[]
-
+  booking      Booking[]
+  payments     Payment[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

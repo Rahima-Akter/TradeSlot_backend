@@ -15,8 +15,10 @@ model User {
     updatedAt     DateTime  @updatedAt
     sessions      Session[]
     accounts      Account[]
+    payments      Payment[] @relation("CustomerPayments")
 
     customerConversations Conversation[] @relation("CustomerConversations")
+    bookinsgs             Booking[] @relation("CustomerBookings")
 
     @@unique([email])
     @@map("user")

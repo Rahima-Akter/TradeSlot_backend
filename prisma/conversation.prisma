@@ -16,12 +16,12 @@ model Conversation {
 
     traderId String
     trader     Trader  @relation(fields: [traderId], references: [id], onDelete: Cascade)
+    bookings   Booking[]
 
     channel ConversationChannel
     status  ConversationStatus  @default(OPEN)
 
-    // ID supplied by the external channel/provider.
-    // Useful for WhatsApp; can remain null for web chat.
+    // for WhatsApp
     externalId String?
 
     createdAt DateTime @default(now())
