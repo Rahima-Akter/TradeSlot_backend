@@ -5,7 +5,7 @@ import { logger } from "./lib/logger";
 const startServer = () => {
   try {
     app.listen(env.PORT, () => {
-      logger.info(`Server started successfully`, {
+      logger.info(`Server started successfully at http://localhost:${env.PORT}`, {
         port: env.PORT,
         environment: env.NODE_ENV,
       });

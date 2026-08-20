@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { userRoutes } from "../modules/users/user.route";
+import { traderRoutes } from "../modules/traders/trader.route";
 
 const router = Router();
 
 router.use("/users", userRoutes);
-// router.use("/traders", traderRoutes);
+router.use("/traders", traderRoutes);
 // router.use("/work-areas", workAreaRoutes);
 // router.use("/conversations", conversationRoutes);
 // router.use("/messages", messageRoutes);

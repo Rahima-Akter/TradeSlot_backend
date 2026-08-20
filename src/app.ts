@@ -33,8 +33,7 @@ app.get("/health", (req, res) => {
 });
 
 // Better Auth routes
-app.all("/api/auth/*", toNodeHandler(auth));
-app.all("/api/auth", toNodeHandler(auth));
+app.all("/api/auth/{*any}", toNodeHandler(auth));
 
 // All API routes
 app.use("/api/v1", apiRoutes);

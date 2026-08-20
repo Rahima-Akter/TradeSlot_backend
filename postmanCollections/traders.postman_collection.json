@@ -1,0 +1,229 @@
+{
+  "info": {
+    "name": "TradeSlot - Traders",
+    "description": "API endpoints for trader management in TradeSlot",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "authUrl",
+      "value": "http://localhost:3000/api/auth"
+    },
+    {
+      "key": "sessionToken",
+      "value": ""
+    },
+    {
+      "key": "traderId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Sign Up as Trader",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"trader@example.com\",\n  \"password\": \"password123\",\n  \"name\": \"John Trader\",\n  \"role\": \"TRADER\"\n}"
+            },
+            "url": {
+              "raw": "{{authUrl}}/sign-up/email",
+              "host": ["{{authUrl}}"],
+              "path": ["sign-up", "email"]
+            },
+            "description": "Create a new trader account"
+          }
+        },
+        {
+          "name": "Sign In as Trader",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"trader@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{authUrl}}/sign-in/email",
+              "host": ["{{authUrl}}"],
+              "path": ["sign-in", "email"]
+            },
+            "description": "Login with trader credentials"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trader Profile",
+      "item": [
+        {
+          "name": "Create Trader Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tradeType\": \"PLUMBER\",\n  \"description\": \"Experienced plumber with 10 years of experience\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/traders",
+              "host": ["{{baseUrl}}"],
+              "path": ["traders"]
+            },
+            "description": "Create a trader profile for the authenticated user"
+          }
+        },
+        {
+          "name": "Create Trader Profile (Custom Trade)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tradeType\": \"OTHER\",\n  \"customTrade\": \"Solar Panel Installer\",\n  \"description\": \"Specialized in solar panel installation\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/traders",
+              "host": ["{{baseUrl}}"],
+              "path": ["traders"]
+            },
+            "description": "Create a trader profile with a custom trade type"
+          }
+        },
+        {
+          "name": "Get All Traders (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/traders",
+              "host": ["{{baseUrl}}"],
+              "path": ["traders"]
+            },
+            "description": "Get list of all traders (no authentication required)"
+          }
+        },
+        {
+          "name": "Get Trader by ID (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/traders/{{traderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["traders", "{{traderId}}"]
+            },
+            "description": "Get a specific trader by ID (no authentication required)"
+          }
+        },
+        {
+          "name": "Get Current Trader Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/traders/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["traders", "me"]
+            },
+            "description": "Get the trader profile of the currently authenticated user"
+          }
+        },
+        {
+          "name": "Update Current Trader Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated description with more experience\",\n  \"tradeType\": \"ELECTRICIAN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/traders/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["traders", "me"]
+            },
+            "description": "Update the trader profile of the currently authenticated user"
+          }
+        },
+        {
+          "name": "Delete Current Trader Profile",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/traders/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["traders", "me"]
+            },
+            "description": "Delete the trader profile of the currently authenticated user"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -8,6 +8,7 @@ model User {
     name     String
     email    String
     role     Role
+    trader   Trader?
     emailVerified Boolean   @default(false)
     image         String?
     createdAt     DateTime  @default(now())

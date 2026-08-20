@@ -1,0 +1,36 @@
+enum TradeType {
+  PLUMBER
+  ELECTRICIAN
+  CARPENTER
+  PAINTER
+  CLEANER
+  GARDENER
+  HANDYMAN
+  ROOFER
+  TILER
+  PLASTERER
+  BRICKLAYER
+  LOCKSMITH
+  FLOORING_SPECIALIST
+  FENCER
+  HVAC_TECHNICIAN
+  APPLIANCE_REPAIR
+  WINDOW_INSTALLER
+  PEST_CONTROL
+  OTHER
+}
+
+model Trader {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tradeType   TradeType
+  customTrade String?
+  description String?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("trader")
+}
