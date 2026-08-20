@@ -1,0 +1,38 @@
+enum ConversationStatus {
+    OPEN
+    CLOSED
+}
+
+enum ConversationChannel {
+    WEB_CHAT
+    WHATSAPP
+}
+
+model Conversation {
+    id String @id @default(cuid())
+
+    customerId String
+    customer   User    @relation("CustomerConversations", fields: [customerId], references: [id], onDelete: Cascade)
+
+    traderId String
+    trader     Trader  @relation(fields: [traderId], references: [id], onDelete: Cascade)
+
+    channel ConversationChannel
+    status  ConversationStatus  @default(OPEN)
+
+    // ID supplied by the external channel/provider.
+    // Useful for WhatsApp; can remain null for web chat.
+    externalId String?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    messages Message[]
+
+    @@index([customerId])
+    @@index([traderId])
+    @@index([customerId, traderId])
+    @@index([status])
+    @@index([channel])
+    @@map("conversation")
+}
