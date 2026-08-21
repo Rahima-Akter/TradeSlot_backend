@@ -4,9 +4,9 @@ export interface CreateBookingInput {
   conversationId: string;
   requestedTime: Date;
   durationMinutes: number;
+  jobAmount: number;
   jobDescription: string;
   travelBufferMinutes?: number;
-  bookingFee?: number;
   currency?: string;
 }
 
@@ -25,9 +25,14 @@ export interface BookingResponse {
   confirmedTime: Date | null;
   durationMinutes: number;
   travelBufferMinutes: number;
-  bookingFee: string; // Decimal comes as string in JSON
+  jobAmount: string;
   currency: string;
   jobDescription: string;
   createdAt: Date;
   updatedAt: Date;
+  payment?: {
+    id: string;
+    status: string;
+    amount: string;
+  } | null;
 }

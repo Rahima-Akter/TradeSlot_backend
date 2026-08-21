@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "TradeSlot - Payments",
-    "description": "API endpoints for payment management with Stripe Connect",
+    "description": "API endpoints for payment management with Stripe Connect (Fixed $10 platform fee)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -28,6 +28,23 @@
       "item": [
         {
           "name": "Create Payment for Booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Save payment ID and client secret from response",
+                  "if (pm.response.code === 201) {",
+                  "  const response = pm.response.json();",
+                  "  if (response.data && response.data.payment) {",
+                  "    pm.collectionVariables.set('paymentId', response.data.payment.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -49,7 +66,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["payments"]
             },
-            "description": "Create a payment intent for a booking (one payment per booking)"
+            "description": "Create a payment intent for a booking. The system automatically adds a fixed $10.00 platform fee."
           }
         },
         {
@@ -67,7 +84,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["payments", "{{paymentId}}"]
             },
-            "description": "Get a specific payment by ID"
+            "description": "Get a specific payment by ID. Check the applicationFeeAmount - it should be 10.00 (fixed fee)."
           }
         },
         {

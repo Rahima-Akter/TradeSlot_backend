@@ -23,12 +23,14 @@ export interface CreateTraderInput {
   tradeType: TradeType;
   customTrade?: string;
   description?: string;
+  stripeConnectAccountId?: string;
 }
 
 export interface UpdateTraderInput {
   tradeType?: TradeType;
   customTrade?: string;
   description?: string;
+  stripeConnectAccountId?: string;
 }
 
 export interface TraderResponse {
@@ -37,6 +39,7 @@ export interface TraderResponse {
   tradeType: TradeType;
   customTrade: string | null;
   description: string | null;
+  stripeConnectAccountId: string | null;
   createdAt: Date;
   updatedAt: Date;
   user?: {

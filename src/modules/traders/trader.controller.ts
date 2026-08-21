@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { traderService } from "./trader.service";
+import { traderStripeService } from "./trader.stripe.service";
 import { createTraderSchema, updateTraderSchema } from "./trader.validation";
 
 const getAllTraders = catchAsync(async (req: Request, res: Response) => {
@@ -63,7 +64,6 @@ const createTrader = catchAsync(async (req: Request, res: Response) => {
   const user = (req as any).user;
   const validatedData = createTraderSchema.parse(req.body);
 
-  // Check if trader already exists for this user
   const existingTrader = await traderService.getTraderByUserId(user.id);
 
   if (existingTrader) {
@@ -136,6 +136,82 @@ const deleteCurrentTrader = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// Stripe Connect endpoints
+const createStripeConnectAccount = catchAsync(async (req: Request, res: Response) => {
+  const user = (req as any).user;
+
+  const trader = await traderService.getTraderByUserId(user.id);
+
+  if (!trader) {
+    res.status(404).json({
+      success: false,
+      message: "Trader profile not found",
+      data: null,
+      meta: null,
+    });
+    return;
+  }
+
+  const account = await traderStripeService.createStripeConnectAccount(trader.id);
+
+  sendResponse(res, {
+    httpStatusCode: 201,
+    success: true,
+    message: "Stripe Connect account created successfully",
+    data: account,
+  });
+});
+
+const createStripeOnboardingLink = catchAsync(async (req: Request, res: Response) => {
+  const user = (req as any).user;
+
+  const trader = await traderService.getTraderByUserId(user.id);
+
+  if (!trader) {
+    res.status(404).json({
+      success: false,
+      message: "Trader profile not found",
+      data: null,
+      meta: null,
+    });
+    return;
+  }
+
+  const onboardingLink = await traderStripeService.createOnboardingLink(trader.id);
+
+  sendResponse(res, {
+    httpStatusCode: 200,
+    success: true,
+    message: "Stripe onboarding link created successfully",
+    data: onboardingLink,
+  });
+});
+
+const getStripeConnectStatus = catchAsync(async (req: Request, res: Response) => {
+  const user = (req as any).user;
+
+  const trader = await traderService.getTraderByUserId(user.id);
+
+  if (!trader) {
+    res.status(404).json({
+      success: false,
+      message: "Trader profile not found",
+      data: null,
+      meta: null,
+    });
+    return;
+  }
+
+  const status = await traderStripeService.getStripeConnectAccountStatus(trader.id);
+
+  sendResponse(res, {
+    httpStatusCode: 200,
+    success: true,
+    message: "Stripe Connect status retrieved successfully",
+    data: status,
+  });
+});
+
 export const traderController = {
   getAllTraders,
   getTraderById,
@@ -143,4 +219,7 @@ export const traderController = {
   createTrader,
   updateCurrentTrader,
   deleteCurrentTrader,
+  createStripeConnectAccount,
+  createStripeOnboardingLink,
+  getStripeConnectStatus,
 };

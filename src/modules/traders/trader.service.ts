@@ -6,6 +6,7 @@ const getAllTraders = async () => {
     include: {
       user: {
         select: {
+          id: true,
           name: true,
           email: true,
         },

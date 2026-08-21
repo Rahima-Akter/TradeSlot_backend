@@ -21,17 +21,22 @@ enum TradeType {
 }
 
 model Trader {
-  id     String @id @default(cuid())
-  userId String @unique
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id String @id @default(cuid())
 
-  tradeType   TradeType
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Stripe Connect connected account
+  stripeConnectAccountId String? @unique
+
+  tradeType TradeType
   customTrade String?
   description String?
 
   conversations Conversation[]
-  booking      Booking[]
-  payments     Payment[]
+  booking Booking[]
+  payments Payment[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

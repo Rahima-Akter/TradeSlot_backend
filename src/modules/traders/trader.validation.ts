@@ -26,10 +26,12 @@ export const createTraderSchema = z.object({
   tradeType: z.enum(tradeTypes),
   customTrade: z.string().optional(),
   description: z.string().optional(),
+  stripeConnectAccountId: z.string().optional(),
 });
 
 export const updateTraderSchema = z.object({
   tradeType: z.enum(tradeTypes).optional(),
   customTrade: z.string().optional(),
   description: z.string().optional(),
+  stripeConnectAccountId: z.string().optional(),
 });

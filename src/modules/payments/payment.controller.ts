@@ -2,9 +2,9 @@ import { Request, Response } from "express";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { paymentService } from "./payment.service";
-import { stripe } from "../../lib/stripe";
 import { env } from "../../config/env";
 import { logger } from "../../lib/logger";
+import { stripe } from "../../lib/stripe";
 
 const getPaymentById = catchAsync(async (req: Request, res: Response) => {
   const payment = await paymentService.getPaymentById(req.params.id as string);
@@ -71,7 +71,7 @@ const handleWebhook = catchAsync(async (req: Request, res: Response) => {
     event = stripe.webhooks.constructEvent(
       req.body,
       sig,
-      env.STRIPE_WEBHOOK_SECRET,
+      env.STRIPE_WEBHOOK_SECRET as string,
     );
   } catch (error) {
     logger.error("Webhook signature verification failed", {

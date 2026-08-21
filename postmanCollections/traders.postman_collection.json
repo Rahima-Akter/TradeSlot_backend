@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "TradeSlot - Traders",
-    "description": "API endpoints for trader management in TradeSlot",
+    "description": "API endpoints for trader management with Stripe Connect onboarding",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -24,58 +24,60 @@
   ],
   "item": [
     {
-      "name": "Authentication",
+      "name": "Stripe Connect",
       "item": [
         {
-          "name": "Sign Up as Trader",
+          "name": "Create Stripe Connect Account",
           "request": {
             "method": "POST",
             "header": [
               {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Origin",
-                "value": "http://localhost:3000"
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"trader@example.com\",\n  \"password\": \"password123\",\n  \"name\": \"John Trader\",\n  \"role\": \"TRADER\"\n}"
-            },
             "url": {
-              "raw": "{{authUrl}}/sign-up/email",
-              "host": ["{{authUrl}}"],
-              "path": ["sign-up", "email"]
+              "raw": "{{baseUrl}}/traders/stripe/connect",
+              "host": ["{{baseUrl}}"],
+              "path": ["traders", "stripe", "connect"]
             },
-            "description": "Create a new trader account"
+            "description": "Create a Stripe Connect Express account for the trader"
           }
         },
         {
-          "name": "Sign In as Trader",
+          "name": "Get Onboarding Link",
           "request": {
             "method": "POST",
             "header": [
               {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Origin",
-                "value": "http://localhost:3000"
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"trader@example.com\",\n  \"password\": \"password123\"\n}"
-            },
             "url": {
-              "raw": "{{authUrl}}/sign-in/email",
-              "host": ["{{authUrl}}"],
-              "path": ["sign-in", "email"]
+              "raw": "{{baseUrl}}/traders/stripe/onboarding",
+              "host": ["{{baseUrl}}"],
+              "path": ["traders", "stripe", "onboarding"]
             },
-            "description": "Login with trader credentials"
+            "description": "Get Stripe onboarding link for trader to complete setup"
+          }
+        },
+        {
+          "name": "Get Stripe Connect Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/traders/stripe/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["traders", "stripe", "status"]
+            },
+            "description": "Check Stripe Connect account status (charges enabled, payouts enabled)"
           }
         }
       ]
@@ -106,37 +108,11 @@
               "host": ["{{baseUrl}}"],
               "path": ["traders"]
             },
-            "description": "Create a trader profile for the authenticated user"
+            "description": "Create trader profile first, then set up Stripe Connect"
           }
         },
         {
-          "name": "Create Trader Profile (Custom Trade)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{sessionToken}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"tradeType\": \"OTHER\",\n  \"customTrade\": \"Solar Panel Installer\",\n  \"description\": \"Specialized in solar panel installation\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/traders",
-              "host": ["{{baseUrl}}"],
-              "path": ["traders"]
-            },
-            "description": "Create a trader profile with a custom trade type"
-          }
-        },
-        {
-          "name": "Get All Traders (Public)",
+          "name": "Get All Traders",
           "request": {
             "method": "GET",
             "header": [],
@@ -145,20 +121,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["traders"]
             },
-            "description": "Get list of all traders (no authentication required)"
-          }
-        },
-        {
-          "name": "Get Trader by ID (Public)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/traders/{{traderId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["traders", "{{traderId}}"]
-            },
-            "description": "Get a specific trader by ID (no authentication required)"
+            "description": "Get list of all traders"
           }
         },
         {
@@ -176,51 +139,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["traders", "me"]
             },
-            "description": "Get the trader profile of the currently authenticated user"
-          }
-        },
-        {
-          "name": "Update Current Trader Profile",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{sessionToken}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"description\": \"Updated description with more experience\",\n  \"tradeType\": \"ELECTRICIAN\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/traders/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["traders", "me"]
-            },
-            "description": "Update the trader profile of the currently authenticated user"
-          }
-        },
-        {
-          "name": "Delete Current Trader Profile",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{sessionToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/traders/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["traders", "me"]
-            },
-            "description": "Delete the trader profile of the currently authenticated user"
+            "description": "Get current trader profile with Stripe Connect status"
           }
         }
       ]

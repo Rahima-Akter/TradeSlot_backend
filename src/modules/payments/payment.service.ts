@@ -1,6 +1,5 @@
 import { prisma } from "../../lib/prisma";
 import { stripe } from "../../lib/stripe";
-import { env } from "../../config/env";
 import { CreatePaymentInput } from "./payment.types";
 
 const getPaymentById = async (id: string) => {
@@ -62,7 +61,7 @@ const getPaymentByBooking = async (bookingId: string) => {
 };
 
 const createPayment = async (customerId: string, data: CreatePaymentInput) => {
-  // Get booking details
+  // Get booking details with trader's Stripe account
   const booking = await prisma.booking.findUnique({
     where: { id: data.bookingId },
     include: {
@@ -82,6 +81,11 @@ const createPayment = async (customerId: string, data: CreatePaymentInput) => {
     throw new Error("You can only pay for your own bookings");
   }
 
+  // Check if trader has Stripe Connect account
+  if (!booking.trader.stripeConnectAccountId) {
+    throw new Error("Trader has not completed Stripe Connect onboarding yet");
+  }
+
   // Check if payment already exists for this booking
   const existingPayment = await prisma.payment.findUnique({
     where: { bookingId: data.bookingId },
@@ -91,22 +95,24 @@ const createPayment = async (customerId: string, data: CreatePaymentInput) => {
     throw new Error("Payment already exists for this booking");
   }
 
-  // Calculate application fee (platform fee)
-  const bookingFee = Number(booking.bookingFee);
-  const applicationFee = (bookingFee * env.PLATFORM_APPLICATION_FEE_PERCENT) / 100;
+  // Get job amount from booking
+  const jobAmount = Number(booking.jobAmount);
+  
+  // platform
+  const applicationFee = 10.00;
 
-  // Create Stripe PaymentIntent
+  // Create Stripe PaymentIntent with transfer to trader
   const paymentIntent = await stripe.paymentIntents.create({
-    amount: Math.round(bookingFee * 100), // Convert to cents
+    amount: Math.round(jobAmount * 100), // Convert to cents
     currency: booking.currency.toLowerCase(),
     metadata: {
       bookingId: booking.id,
       customerId: customerId,
       traderId: booking.traderId,
     },
-    application_fee_amount: Math.round(applicationFee * 100), // Platform fee in cents
+    application_fee_amount: Math.round(applicationFee * 100), // $10.00 platform fee in cents
     transfer_data: {
-      destination: booking.trader.userId, // This would be the Stripe Connect account ID
+      destination: booking.trader.stripeConnectAccountId, // Trader's Stripe Connect account
     },
   });
 
@@ -116,7 +122,7 @@ const createPayment = async (customerId: string, data: CreatePaymentInput) => {
       bookingId: booking.id,
       customerId: customerId,
       traderId: booking.traderId,
-      amount: booking.bookingFee,
+      amount: booking.jobAmount,
       currency: booking.currency,
       status: "PENDING",
       stripePaymentIntentId: paymentIntent.id,
@@ -152,11 +158,9 @@ const createPayment = async (customerId: string, data: CreatePaymentInput) => {
 };
 
 const confirmPayment = async (paymentIntentId: string) => {
-  // Retrieve payment intent from Stripe
   const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
 
   if (paymentIntent.status === "succeeded") {
-    // Update payment status in database
     const payment = await prisma.payment.update({
       where: { stripePaymentIntentId: paymentIntentId },
       data: {
@@ -172,13 +176,11 @@ const confirmPayment = async (paymentIntentId: string) => {
 
 const handleStripeWebhook = async (event: any) => {
   // Stripe webhooks can be delivered more than once,
-  // so this operation must be idempotent.
   switch (event.type) {
     case "payment_intent.succeeded":
       await confirmPayment(event.data.object.id);
       break;
     case "payment_intent.payment_failed":
-      // Update payment status to failed
       await prisma.payment.update({
         where: { stripePaymentIntentId: event.data.object.id },
         data: {

@@ -13,7 +13,7 @@ export interface PaymentResponse {
   currency: string;
   status: PaymentStatus;
   stripePaymentIntentId: string | null;
-  applicationFeeAmount: string | null;
+  applicationFeeAmount: string;
   createdAt: Date;
   updatedAt: Date;
 }

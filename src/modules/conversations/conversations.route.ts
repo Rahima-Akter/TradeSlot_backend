@@ -7,9 +7,9 @@ const router = Router();
 // All conversation routes require authentication
 router.use(authenticateUser);
 
+router.post("/", conversationController.createConversation);
 router.get("/", conversationController.getAllConversations);
 router.get("/:id", conversationController.getConversationById);
-router.post("/", conversationController.createConversation);
 router.patch("/:id/close", conversationController.closeConversation);
 
 export const conversationRoutes = router;

@@ -2,8 +2,9 @@ import { prisma } from "../../lib/prisma";
 import { CreateBookingInput } from "./booking.types";
 
 const getAllBookings = async (userId: string, role: string) => {
-  const where =
-    role === "TRADER" ? { trader: { userId } } : { customerId: userId };
+  const where = role === "TRADER"
+    ? { trader: { userId } }
+    : { customerId: userId };
 
   const bookings = await prisma.booking.findMany({
     where,
@@ -25,6 +26,13 @@ const getAllBookings = async (userId: string, role: string) => {
               email: true,
             },
           },
+        },
+      },
+      payment: {
+        select: {
+          id: true,
+          status: true,
+          amount: true,
         },
       },
     },
@@ -59,6 +67,13 @@ const getBookingById = async (id: string) => {
           },
         },
       },
+      payment: {
+        select: {
+          id: true,
+          status: true,
+          amount: true,
+        },
+      },
     },
   });
 
@@ -66,33 +81,34 @@ const getBookingById = async (id: string) => {
 };
 
 const createBooking = async (customerId: string, data: CreateBookingInput) => {
-  const conversation = await prisma.conversation.findFirst({
-    where: {
-      id: data.conversationId,
-      customerId,
-      status: "OPEN",
-    },
+  // Get conversation to find trader ID
+  const conversation = await prisma.conversation.findUnique({
+    where: { id: data.conversationId },
   });
 
   if (!conversation) {
-    throw new Error("Conversation not found or inaccessible");
+    throw new Error("Conversation not found");
+  }
+
+  // Check if customer is part of this conversation
+  if (conversation.customerId !== customerId) {
+    throw new Error("You can only create bookings for your own conversations");
   }
 
   const booking = await prisma.booking.create({
     data: {
-      conversationId: conversation.id,
+      conversationId: data.conversationId,
       customerId,
       traderId: conversation.traderId,
-
       requestedTime: data.requestedTime,
       durationMinutes: data.durationMinutes,
+      jobAmount: data.jobAmount,
       jobDescription: data.jobDescription,
-      currency: "USD",
+      travelBufferMinutes: data.travelBufferMinutes,
+      currency: data.currency,
     },
-
     include: {
       conversation: true,
-
       customer: {
         select: {
           id: true,
@@ -100,7 +116,6 @@ const createBooking = async (customerId: string, data: CreateBookingInput) => {
           email: true,
         },
       },
-
       trader: {
         include: {
           user: {
